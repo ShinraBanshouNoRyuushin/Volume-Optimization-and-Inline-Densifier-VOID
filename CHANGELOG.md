@@ -4,6 +4,14 @@ All notable changes to **Volume Optimization and Inline Densifier (VOID)** are d
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] — 2026-12-09
+
+### Added
+- **PyQt6/PySide6-Grade GDI+ UI Overhaul (`src/void_gui.hpp`, #8):** Replaced all legacy Win95 `WS_EX_CLIENTEDGE` 3D borders and harsh white radio buttons/checkboxes with bespoke anti-aliased GDI+ (`gdiplus.lib`) controls — segmented Mode pill bar (`Compress` / `Analyze` / `Decompress`), glowing custom radio pills, smooth pill toggle switches (`Skip compressed`, `Dry run`, `Tray`), focus-aware rounded dark input/listbox frames, and clean work-area-aware sizing (`1004×682`).
+- **Dedicated `EST. RECLAIMABLE` Live KPI Card (`src/void_gui.hpp`, `src/void_engine.hpp`, #9):** Added a 5th top-row glowing KPI card displaying real-time estimated reclaimable bytes, candidate count, and projected volume reduction percentage alongside `LOGICAL FOOTPRINT`, `ON-DISK ALLOCATION`, `SPACE RECLAIMED`, and `THROUGHPUT / ETA`.
+- **Native Windows Privilege Switcher & Interactive Tri-Slider (`src/void_privilege.hpp`, `src/void_config.hpp`, `src/void_engine.hpp`, `src/main.cpp`, #10):** Implemented real Windows privilege switching (`User` → `NT AUTHORITY\SYSTEM` via `winlogon.exe` token duplication → `NT SERVICE\TrustedInstaller` via SCM service start + `TrustedInstaller.exe` token duplication), RAII worker-thread token propagation (`ScopedThreadPrivilege`) across all 3 engine pools, UAC relaunch (`--privilege user|system|trustedinstaller`), `VOID.ini` persistence, and an interactive GDI+ `User — System — TrustedInstaller` Tri-Slider with live status badge.
+- **Expanded Unit & Live Windows VM LBBDSA Coverage (`tests/void_tests.cpp`, `.github/workflows/ci_build_lbbdsa_release.yml`):** Expanded `void_tests.exe` to `35 / 35` passing checks (adding `PrivilegeLevel` helpers, `PrivilegeManager::switch_to(User)`, `VOID.ini` `privilege_level` round-trip, and `potential_savings` verification) and live Windows Server 2025 `NT AUTHORITY\SYSTEM` transition verification.
+
 ## [1.0.0] — 2026-12-09
 
 ### Added
