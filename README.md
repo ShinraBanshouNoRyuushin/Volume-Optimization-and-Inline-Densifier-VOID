@@ -1,7 +1,7 @@
-# VOID — Archived Versions & Live Interactive Diff Index
+# VOID — Version History & Live Diff Index
 
-> **Current Status:** `Master` initialized with flagship governance & architecture (`history/latest`). No superseded releases archived yet; once `v1.0.0` is superseded by `v1.1.0+`, prior source trees will be archived here in discrete `<ver>/` folders with 1-click live GitHub diffs powered by [`version-timeline`](https://github.com/ShinraBanshouNoRyuushin/Volume-Optimization-and-Inline-Densifier-VOID/tree/version-timeline).
+This branch (`old-versions`) indexes every released version of **Volume Optimization and Inline Densifier (VOID)** with live commit snapshots on [`version-timeline`](https://github.com/ShinraBanshouNoRyuushin/Volume-Optimization-and-Inline-Densifier-VOID/tree/version-timeline).
 
-| Archived Version | Browse Source | Diff vs. Previous | Diff vs. Latest | Delta vs. Latest |
+| Version | Date (UTC) | Snapshot Tag | Release Notes & Binaries | Live Tree |
 | :--- | :--- | :--- | :--- | :--- |
-| *(Pending first superseded release)* | — | — | — | — |
+| **v1.0.0** | 2026-12-09 | `history/v1.0.0` (`525a401`) | [Release v1.0.0](https://github.com/ShinraBanshouNoRyuushin/Volume-Optimization-and-Inline-Densifier-VOID/releases/tag/v1.0.0) (`VOID_v1.0.0_Win64.zip`, `SHA256SUMS.txt`) | [Browse v1.0.0](https://github.com/ShinraBanshouNoRyuushin/Volume-Optimization-and-Inline-Densifier-VOID/tree/history/v1.0.0) |
