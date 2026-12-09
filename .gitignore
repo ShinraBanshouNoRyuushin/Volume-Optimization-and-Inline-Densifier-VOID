@@ -1,0 +1,26 @@
+# Build artifacts & caches
+build/
+dist/
+out/
+*.exe
+*.dll
+*.pdb
+*.obj
+*.o
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# IDE & OS
+.vscode/
+.vs/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Local configs & logs
+*.log
+*.ini.bak
+.env
