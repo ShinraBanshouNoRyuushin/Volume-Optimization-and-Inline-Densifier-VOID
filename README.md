@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/ShinraBanshouNoRyuushin/Volume-Optimization-and-Inline-Densifier-VOID/releases"><img src="https://img.shields.io/github/v/release/ShinraBanshouNoRyuushin/Volume-Optimization-and-Inline-Densifier-VOID?style=for-the-badge&color=8b5cf6&label=RELEASE&include_prereleases" alt="Release" /></a>
   <a href="https://github.com/ShinraBanshouNoRyuushin/Volume-Optimization-and-Inline-Densifier-VOID/actions"><img src="https://img.shields.io/badge/PLATFORM-WINDOWS%2010%20%2F%2011%20(x64)-06b6d4?style=for-the-badge" alt="Platform" /></a>
-  <a href="#-architecture"><img src="https://img.shields.io/badge/ENGINE-WOF%20%2F%20COMPACTOS%20NTFS-10b981?style=for-the-badge" alt="WOF Engine" /></a>
+  <a href="#architecture"><img src="https://img.shields.io/badge/ENGINE-WOF%20%2F%20COMPACTOS%20NTFS-10b981?style=for-the-badge" alt="WOF Engine" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ShinraBanshouNoRyuushin/Volume-Optimization-and-Inline-Densifier-VOID?style=for-the-badge&color=6366f1" alt="License" /></a>
 </p>
 
@@ -14,12 +14,12 @@
 </p>
 
 <p align="center">
-  <a href="#-why-void-exists">Why VOID Exists</a> •
-  <a href="#-core-capabilities">Core Capabilities</a> •
-  <a href="#-architecture">Architecture</a> •
-  <a href="#-version-history--live-diffs">Version History &amp; Diffs</a> •
-  <a href="#-lbbdsa-verification">LBBDSA Verification</a> •
-  <a href="#-documentation--governance">Docs &amp; Governance</a>
+  <a href="#why-void-exists">Why VOID Exists</a> •
+  <a href="#core-capabilities">Core Capabilities</a> •
+  <a href="#architecture">Architecture</a> •
+  <a href="#version-history--live-diffs">Version History &amp; Diffs</a> •
+  <a href="#lbbdsa-verification">LBBDSA Verification</a> •
+  <a href="#documentation--governance">Docs &amp; Governance</a>
 </p>
 
 ## Why VOID Exists
