@@ -50,7 +50,7 @@ static std::string read_file_bytes(const fs::path& p) {
 
 int main() {
     std::cout << "=== VOID C++23 Native Unit & Live NTFS/WOF Integration Suite (v"
-              << kAppVersionA << ") ===\n";
+              << "1.1.0" << ") ===\n";
 
     // 1. Formatters & utilities
     CHECK(format_bytes(0) == L"0 B", "format_bytes(0)");
@@ -70,7 +70,7 @@ int main() {
           "privilege_level_name(TrustedInstaller)");
     {
         const auto priv_res = PrivilegeManager::instance().switch_to(PrivilegeLevel::User);
-        CHECK(priv_res.ok && priv_res.active_level == PrivilegeLevel::User,
+        CHECK(priv_res.ok && priv_res.active == PrivilegeLevel::User,
               "PrivilegeManager::switch_to(User) succeeds cleanly");
     }
 

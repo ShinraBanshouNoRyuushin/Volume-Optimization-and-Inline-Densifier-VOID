@@ -547,7 +547,7 @@ private:
                 L"Relaunch VOID elevated via UAC now?",
                 privilege_level_label(target));
             if (MessageBoxW(hwnd_, prompt.c_str(), L"VOID \u2014 Privilege Elevation",
-                            MB_YESNO | MB_ICONSHIELD) == IDYES) {
+                            MB_YESNO | MB_ICONWARNING) == IDYES) {
                 collect_ui_to_settings();
                 settings_.privilege_level = target;
                 settings_.save();
