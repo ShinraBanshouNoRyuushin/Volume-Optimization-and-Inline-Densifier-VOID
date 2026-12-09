@@ -105,7 +105,7 @@ int main() {
         VoidSettings s2{};
         CHECK(s2.load(s.ini_path), "VoidSettings::load() round-trip");
         CHECK(s2.algorithm == Algorithm::Xpress16K && s2.operation_mode == OperationMode::Analyze &&
-                  s2.compression_threads == 12 && s2.exclude_keywords.size() == 2,
+                  s2.compression_threads == 12u && s2.exclude_keywords.size() == 2,
               "VoidSettings fields preserved verbatim");
     }
 

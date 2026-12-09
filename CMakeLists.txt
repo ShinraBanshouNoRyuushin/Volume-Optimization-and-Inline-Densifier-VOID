@@ -16,6 +16,7 @@ endif()
 add_executable(VOID WIN32
     src/main.cpp
     res/void.rc
+    res/void.manifest
 )
 target_include_directories(VOID PRIVATE src)
 target_link_libraries(VOID PRIVATE
