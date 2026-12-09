@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="VOID — Volume Optimization and Inline Densifier">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070913"/>
+      <stop offset="50%" stop-color="#11162b"/>
+      <stop offset="100%" stop-color="#0b1d2e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="50%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.45"/>
+      <stop offset="65%" stop-color="#06b6d4" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#070913" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="320" rx="18" fill="url(#bg)"/>
+  <rect x="2" y="2" width="1196" height="316" rx="16" fill="none" stroke="url(#accent)" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="170" cy="160" r="115" fill="url(#glow)"/>
+  <g transform="translate(170,160)">
+    <circle r="68" fill="#090d1a" stroke="url(#accent)" stroke-width="3.5"/>
+    <circle r="48" fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="10 6"/>
+    <polygon points="-28,-22 -8,-22 0,4 8,-22 28,-22 8,30 -8,30" fill="url(#accent)"/>
+  </g>
+  <text x="310" y="92" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="14" font-weight="700" letter-spacing="3.2" fill="#38bdf8">WINDOWS NTFS · WOF COMPACTOS · TRANSPARENT INLINE DENSIFIER</text>
+  <text x="310" y="156" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="60" font-weight="800" fill="#f8fafc">VOID</text>
+  <text x="310" y="196" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="22" font-weight="500" fill="#cbd5e1">Volume Optimization and Inline Densifier</text>
+  <g font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" font-weight="700">
+    <rect x="310" y="226" width="210" height="34" rx="17" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.4"/>
+    <text x="415" y="248" text-anchor="middle" fill="#ddd6fe">WOF / LZX &amp; XPRESS</text>
+    <rect x="536" y="226" width="235" height="34" rx="17" fill="#083344" stroke="#06b6d4" stroke-width="1.4"/>
+    <text x="653" y="248" text-anchor="middle" fill="#a5f3fc">ZERO-OVERHEAD INLINE READS</text>
+    <rect x="787" y="226" width="215" height="34" rx="17" fill="#022c22" stroke="#10b981" stroke-width="1.4"/>
+    <text x="894" y="248" text-anchor="middle" fill="#a7f3d0">LBBDSA VERIFIED</text>
+  </g>
+</svg>
