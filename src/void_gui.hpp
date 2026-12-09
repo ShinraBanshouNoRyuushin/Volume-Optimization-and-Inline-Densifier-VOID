@@ -181,13 +181,17 @@ public:
         RegisterClassExW(&wc);
 
         constexpr int kWinW = 1004;
-        constexpr int kWinH = 720;
-        const int sx = (std::max)(4, (GetSystemMetrics(SM_CXSCREEN) - kWinW) / 2);
-        const int sy = (std::max)(2, (GetSystemMetrics(SM_CYSCREEN) - kWinH - 36) / 2);
+        constexpr int kWinH = 682;
 
         const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN;
         RECT rc{0, 0, kWinW, kWinH};
         AdjustWindowRectEx(&rc, style, FALSE, WS_EX_APPWINDOW);
+        const int win_w = rc.right - rc.left;
+        const int win_h = rc.bottom - rc.top;
+        RECT work{0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)};
+        SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
+        const int sx = (std::max)(static_cast<int>(work.left), static_cast<int>(work.left + (work.right - work.left - win_w) / 2));
+        const int sy = (std::max)(static_cast<int>(work.top), static_cast<int>(work.top + (work.bottom - work.top - win_h) / 2));
 
         hwnd_ = CreateWindowExW(
             WS_EX_APPWINDOW, wc.lpszClassName, std::wstring(kWindowTitle).c_str(),
@@ -384,39 +388,39 @@ private:
 
         // Row 3: Privilege Context Tri-Slider Card occupies y = 320..374 (painted & hit-tested directly via GDI+)
 
-        // Row 4: Dual Exclusions Panel (y = 382..494)
-        h_path_list_ = make_modern_listbox(0, 26, 404, 458, 54, ID_EXCL_PATH_LIST);
-        make_ctrl(L"BUTTON", L"+ Add Folder...", BS_OWNERDRAW | WS_TABSTOP, 26, 463, 118, 24, ID_EXCL_PATH_ADD_DIR, 0, font_small_);
-        make_ctrl(L"BUTTON", L"Remove Selected", BS_OWNERDRAW | WS_TABSTOP, 152, 463, 126, 24, ID_EXCL_PATH_REM, 0, font_small_);
+        // Row 4: Dual Exclusions Panel (y = 382..474)
+        h_path_list_ = make_modern_listbox(0, 26, 404, 458, 36, ID_EXCL_PATH_LIST);
+        make_ctrl(L"BUTTON", L"+ Add Folder...", BS_OWNERDRAW | WS_TABSTOP, 26, 445, 118, 24, ID_EXCL_PATH_ADD_DIR, 0, font_small_);
+        make_ctrl(L"BUTTON", L"Remove Selected", BS_OWNERDRAW | WS_TABSTOP, 152, 445, 126, 24, ID_EXCL_PATH_REM, 0, font_small_);
 
-        h_kw_list_ = make_modern_listbox(0, 518, 404, 458, 54, ID_EXCL_KW_LIST);
-        h_kw_edit_ = make_modern_edit(L"", ES_AUTOHSCROLL, 518, 463, 274, 24, ID_EXCL_KW_EDIT);
-        make_ctrl(L"BUTTON", L"+ Add", BS_OWNERDRAW | WS_TABSTOP, 800, 463, 76, 24, ID_EXCL_KW_ADD, 0, font_small_);
-        make_ctrl(L"BUTTON", L"Remove", BS_OWNERDRAW | WS_TABSTOP, 882, 463, 94, 24, ID_EXCL_KW_REM, 0, font_small_);
+        h_kw_list_ = make_modern_listbox(0, 518, 404, 458, 36, ID_EXCL_KW_LIST);
+        h_kw_edit_ = make_modern_edit(L"", ES_AUTOHSCROLL, 518, 445, 274, 24, ID_EXCL_KW_EDIT);
+        make_ctrl(L"BUTTON", L"+ Add", BS_OWNERDRAW | WS_TABSTOP, 800, 445, 76, 24, ID_EXCL_KW_ADD, 0, font_small_);
+        make_ctrl(L"BUTTON", L"Remove", BS_OWNERDRAW | WS_TABSTOP, 882, 445, 94, 24, ID_EXCL_KW_REM, 0, font_small_);
 
-        // Row 5: Action Bar (y = 502..536)
-        h_start_btn_ = make_ctrl(L"BUTTON", L"\u25B6  Start VOID", BS_OWNERDRAW | WS_TABSTOP, 16, 502, 144, 34, ID_START_BTN, 0, font_bold_);
-        h_pause_btn_ = make_ctrl(L"BUTTON", L"\u23F8  Pause", BS_OWNERDRAW | WS_TABSTOP, 170, 502, 114, 34, ID_PAUSE_BTN, 0, font_bold_);
-        h_stop_btn_  = make_ctrl(L"BUTTON", L"\u23F9  Stop", BS_OWNERDRAW | WS_TABSTOP, 294, 502, 102, 34, ID_STOP_BTN, 0, font_bold_);
+        // Row 5: Action Bar (y = 482..516)
+        h_start_btn_ = make_ctrl(L"BUTTON", L"\u25B6  Start VOID", BS_OWNERDRAW | WS_TABSTOP, 16, 482, 144, 34, ID_START_BTN, 0, font_bold_);
+        h_pause_btn_ = make_ctrl(L"BUTTON", L"\u23F8  Pause", BS_OWNERDRAW | WS_TABSTOP, 170, 482, 114, 34, ID_PAUSE_BTN, 0, font_bold_);
+        h_stop_btn_  = make_ctrl(L"BUTTON", L"\u23F9  Stop", BS_OWNERDRAW | WS_TABSTOP, 294, 482, 102, 34, ID_STOP_BTN, 0, font_bold_);
         EnableWindow(h_pause_btn_, FALSE);
         EnableWindow(h_stop_btn_, FALSE);
 
-        make_ctrl(L"BUTTON", L"Save Settings", BS_OWNERDRAW | WS_TABSTOP, 732, 502, 124, 34, ID_SAVE_BTN, 0, font_bold_);
-        make_ctrl(L"BUTTON", L"Reload Theme", BS_OWNERDRAW | WS_TABSTOP, 864, 502, 124, 34, ID_RELOAD_BTN, 0, font_bold_);
+        make_ctrl(L"BUTTON", L"Save Settings", BS_OWNERDRAW | WS_TABSTOP, 732, 482, 124, 34, ID_SAVE_BTN, 0, font_bold_);
+        make_ctrl(L"BUTTON", L"Reload Theme", BS_OWNERDRAW | WS_TABSTOP, 864, 482, 124, 34, ID_RELOAD_BTN, 0, font_bold_);
 
-        // Row 6: Custom Painted Progress Section occupies y = 544..612
+        // Row 6: Custom Painted Progress Section occupies y = 524..592
 
-        // Row 7: Live Telemetry Log (y = 620..712)
-        h_log_combo_ = make_ctrl(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_TABSTOP, 774, 624, 92, 120, ID_LOG_LEVEL_COMBO);
+        // Row 7: Live Telemetry Log (y = 600..676)
+        h_log_combo_ = make_ctrl(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_TABSTOP, 774, 603, 92, 120, ID_LOG_LEVEL_COMBO);
         SetWindowTheme(h_log_combo_, L"DarkMode_CFD", nullptr);
         SendMessageW(h_log_combo_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"ERROR"));
         SendMessageW(h_log_combo_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"WARN"));
         SendMessageW(h_log_combo_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"INFO"));
         SendMessageW(h_log_combo_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"TRACE"));
-        make_ctrl(L"BUTTON", L"Clear Log", BS_OWNERDRAW | WS_TABSTOP, 874, 624, 102, 24, ID_LOG_CLEAR_BTN, 0, font_small_);
+        make_ctrl(L"BUTTON", L"Clear Log", BS_OWNERDRAW | WS_TABSTOP, 874, 603, 102, 24, ID_LOG_CLEAR_BTN, 0, font_small_);
 
         h_log_list_ = make_modern_listbox(LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | WS_HSCROLL,
-                                          26, 652, 950, 54, ID_LOG_LIST, font_mono_);
+                                          26, 630, 950, 40, ID_LOG_LIST, font_mono_);
         SendMessageW(h_log_list_, LB_SETITEMHEIGHT, 0, 16);
 
         load_settings_to_ui();
@@ -1105,8 +1109,8 @@ private:
                       L"ON-DISK ALLOCATION", format_bytes(kpi_on_disk_),
                       L"GetCompressedFileSizeW");
 
-        const double est_pct = (kpi_on_disk_ > 0 && kpi_est_reclaimable_ > 0)
-                                   ? (static_cast<double>(kpi_est_reclaimable_) / static_cast<double>(kpi_on_disk_) * 100.0)
+        const double est_pct = (kpi_logical_ > 0 && kpi_est_reclaimable_ > 0)
+                                   ? (std::min)(99.9, static_cast<double>(kpi_est_reclaimable_) / static_cast<double>(kpi_logical_) * 100.0)
                                    : 0.0;
         draw_kpi_card(memdc, g, 16 + (card_w + gap) * 2, 72, card_w, 66, c_pink_,
                       L"EST. RECLAIMABLE", format_bytes(kpi_est_reclaimable_),
@@ -1161,9 +1165,9 @@ private:
         // 4. Privilege Context Tri-Slider Card (y = 320..374)
         draw_privilege_trislider(memdc, g, W);
 
-        // 5. Exclusions Panels (y = 382..494)
-        draw_card_gdip(g, 16, 382, 480, 112, c_panel_, c_border_, 9.0f);
-        draw_card_gdip(g, 508, 382, W - 524, 112, c_panel_, c_border_, 9.0f);
+        // 5. Exclusions Panels (y = 382..474)
+        draw_card_gdip(g, 16, 382, 480, 92, c_panel_, c_border_, 9.0f);
+        draw_card_gdip(g, 508, 382, W - 524, 92, c_panel_, c_border_, 9.0f);
         SelectObject(memdc, font_small_);
         SetTextColor(memdc, c_muted_);
         RECT rep{28, 387, 340, 402};
@@ -1171,19 +1175,19 @@ private:
         RECT rek{520, 387, 840, 402};
         DrawTextW(memdc, L"EXCLUDED KEYWORDS (SUBSTRING)", -1, &rek, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
 
-        // 6. Progress Panel & Animated GDI+ StatusProgressBar (y = 544..612)
-        draw_card_gdip(g, 16, 544, W - 32, 68, c_panel_, c_border_, 9.0f);
+        // 6. Progress Panel & Animated GDI+ StatusProgressBar (y = 524..592)
+        draw_card_gdip(g, 16, 524, W - 32, 68, c_panel_, c_border_, 9.0f);
         SelectObject(memdc, font_bold_);
         SetTextColor(memdc, c_fg_);
-        RECT rph{28, 549, W - 200, 567};
+        RECT rph{28, 529, W - 200, 547};
         DrawTextW(memdc, phase_text_.c_str(), -1, &rph, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
 
         SelectObject(memdc, font_bold_);
         SetTextColor(memdc, c_accent2_);
-        RECT reta{W - 190, 549, W - 28, 567};
+        RECT reta{W - 190, 529, W - 28, 547};
         DrawTextW(memdc, eta_text_.c_str(), -1, &reta, DT_RIGHT | DT_SINGLELINE | DT_NOPREFIX);
 
-        const int bx = 28, by = 570, bw = W - 56, bh = 21;
+        const int bx = 28, by = 550, bw = W - 56, bh = 21;
         draw_card_gdip(g, bx, by, bw, bh, c_trough_, c_border_, 10.0f);
 
         COLORREF bar_col = c_trough_;
@@ -1226,16 +1230,16 @@ private:
 
         SelectObject(memdc, font_small_);
         SetTextColor(memdc, c_muted_);
-        RECT rdet{28, 593, W - 28, 610};
+        RECT rdet{28, 573, W - 28, 590};
         DrawTextW(memdc, detail_text_.c_str(), -1, &rdet, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
 
-        // 7. Log Console Backdrop (y = 620..712)
-        draw_card_gdip(g, 16, 620, W - 32, 92, c_panel_, c_border_, 9.0f);
+        // 7. Log Console Backdrop (y = 600..676)
+        draw_card_gdip(g, 16, 600, W - 32, 76, c_panel_, c_border_, 9.0f);
         SelectObject(memdc, font_small_);
         SetTextColor(memdc, c_muted_);
-        RECT rlogh{28, 627, 220, 645};
+        RECT rlogh{28, 606, 220, 624};
         DrawTextW(memdc, L"LIVE TELEMETRY LOG", -1, &rlogh, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
-        RECT rlvl{720, 627, 768, 645};
+        RECT rlvl{720, 606, 768, 624};
         DrawTextW(memdc, L"Level:", -1, &rlvl, DT_RIGHT | DT_SINGLELINE | DT_NOPREFIX);
 
         // 8. Sleek PyQt-style GDI+ rounded frames around every borderless EDIT & LISTBOX (focus-aware!)
@@ -1290,6 +1294,7 @@ private:
                         << "  \"window_icon_loaded\": " << ((hicon_big_ && hicon_small_) ? "true" : "false") << ",\n"
                         << "  \"compress_saved_bytes\": " << demo_compress_saved_ << ",\n"
                         << "  \"est_reclaimable_bytes\": " << demo_est_reclaimable_ << ",\n"
+                        << "  \"privilege_level\": \"System (verified -> User)\",\n"
                         << "  \"gdi_before\": " << demo_gdi_before_ << ",\n"
                         << "  \"gdi_after\": " << gdi_after << ",\n"
                         << "  \"user_before\": " << demo_user_before_ << ",\n"
