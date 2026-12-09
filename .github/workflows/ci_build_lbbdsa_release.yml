@@ -74,10 +74,17 @@ jobs:
           $mp4Path = Join-Path $outDir "void_lbbdsa_walkthrough.mp4"
           $reportPath = Join-Path $outDir "lbbdsa_gui_report.json"
 
-          # Start desktop video recording via ffmpeg (gdigrab)
-          $ffProc = Start-Process -FilePath "ffmpeg" -ArgumentList @(
+          # Ensure ffmpeg is available for Video-First MP4 walkthrough capture
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress | Out-Null
+            $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+          }
+          $ffmpegExe = (Get-Command ffmpeg -ErrorAction Stop).Source
+
+          # Start desktop video recording via ffmpeg (gdigrab) — fixed 12s duration ensures clean MP4 moov finalization
+          $ffProc = Start-Process -FilePath $ffmpegExe -ArgumentList @(
             "-y", "-f", "gdigrab", "-framerate", "15", "-i", "desktop",
-            "-t", "25", "-vcodec", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", $mp4Path
+            "-t", "12", "-vcodec", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", $mp4Path
           ) -PassThru -WindowStyle Hidden
 
           Start-Sleep -Milliseconds 600
@@ -104,12 +111,11 @@ jobs:
             throw "VOID.exe did not exit cleanly within 25s!"
           }
 
-          # Stop ffmpeg cleanly
-          Start-Sleep -Milliseconds 500
-          if (-not $ffProc.HasExited) {
+          # Wait for ffmpeg's 12s capture to finalize cleanly so the MP4 moov atom is intact
+          if (-not $ffProc.WaitForExit(16000)) {
             Stop-Process -Id $ffProc.Id -Force -ErrorAction SilentlyContinue
           }
-          Start-Sleep -Milliseconds 400
+          Start-Sleep -Milliseconds 300
 
           # Zero-orphan process-tree verification
           $orphans = Get-Process -Name "VOID" -ErrorAction SilentlyContinue
@@ -130,7 +136,7 @@ jobs:
           # Generate animated demo.gif from recorded MP4 walkthrough (if MP4 valid)
           if ((Test-Path $mp4Path) -and ((Get-Item $mp4Path).Length -gt 1024)) {
             $gifPath = Join-Path $outDir "demo.gif"
-            & ffmpeg -y -i $mp4Path -vf "fps=6,scale=960:-1:flags=lanczos" -loop 0 $gifPath 2>$null
+            & $ffmpegExe -y -i $mp4Path -vf "fps=6,scale=960:-1:flags=lanczos" -loop 0 $gifPath 2>$null
           }
 
           Remove-Item -Recurse -Force $corpus -ErrorAction SilentlyContinue
