@@ -1,0 +1,36 @@
+name: Bug Report
+description: Report a reproducible bug, compression discrepancy, or UI anomaly in VOID
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: Clear, concise description of the defect.
+    validations:
+      required: true
+  - type: dropdown
+    id: algorithm
+    attributes:
+      label: Compression Algorithm
+      options:
+        - LZX
+        - XPRESS16K
+        - XPRESS8K
+        - XPRESS4K
+        - Analyze / Decompress
+        - UI / Other
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs / Screenshots / Environment
+      description: Include Windows version, VOID version, and any relevant logs or visual evidence.
