@@ -4,6 +4,7 @@
 #include "void_exclusions.hpp"
 #include "void_utils.hpp"
 #include "void_version.hpp"
+#include "void_privilege.hpp"
 #include "void_wof.hpp"
 
 #include <atomic>
@@ -41,6 +42,7 @@ struct EngineProgress {
     uint64_t     total_logical_bytes = 0;
     uint64_t     total_on_disk_bytes = 0;
     uint64_t     estimated_savings   = 0;
+    uint64_t     candidates_found    = 0;
     int64_t      actual_saved        = 0;
     double       elapsed_sec         = 0.0;
     double       eta_sec             = 0.0;
@@ -259,6 +261,7 @@ private:
         const uint32_t n_threads = std::clamp(settings_.disk_io_threads.value_or(16), 1U, 64U);
 
         auto worker_fn = [&]() {
+            ScopedThreadPrivilege priv_guard(PrivilegeManager::instance().duplicate_worker_token());
             for (;;) {
                 wait_if_paused();
                 if (stop_flag_.load()) return;
@@ -395,10 +398,12 @@ private:
         std::atomic<size_t>   next_idx{0};
         std::atomic<uint64_t> completed{0};
         std::atomic<uint64_t> est_savings{0};
+        std::atomic<uint64_t> cand_count{0};
         std::vector<CandidateFile> candidates;
         std::mutex                 cand_mtx;
 
         auto worker_fn = [&]() {
+            ScopedThreadPrivilege priv_guard(PrivilegeManager::instance().duplicate_worker_token());
             const auto& incomp = incompressible_extensions();
             for (;;) {
                 wait_if_paused();
@@ -446,6 +451,7 @@ private:
                 if (select) {
                     const uint64_t gain = (f.on_disk_size > est_after) ? (f.on_disk_size - est_after) : 0;
                     est_savings.fetch_add(gain);
+                    cand_count.fetch_add(1);
                     CandidateFile cf{};
                     cf.path           = f.path;
                     cf.logical_size   = f.logical_size;
@@ -464,6 +470,7 @@ private:
                 p.total_logical_bytes = total_logical;
                 p.total_on_disk_bytes = total_disk;
                 p.estimated_savings   = est_savings.load();
+                p.candidates_found    = cand_count.load();
                 p.elapsed_sec         = el;
                 p.eta_sec             = (done > 0) ? (el / static_cast<double>(done)) * static_cast<double>(total - done) : 0.0;
                 emit_progress(p, done == total);
@@ -495,6 +502,7 @@ private:
         std::atomic<int64_t>  actual_saved{0};
 
         auto worker_fn = [&]() {
+            ScopedThreadPrivilege priv_guard(PrivilegeManager::instance().duplicate_worker_token());
             for (;;) {
                 wait_if_paused();
                 if (stop_flag_.load()) return;

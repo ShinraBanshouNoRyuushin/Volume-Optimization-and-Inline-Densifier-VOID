@@ -7,8 +7,8 @@ namespace void_app {
 
 inline constexpr std::wstring_view kAppShortName   = L"VOID";
 inline constexpr std::wstring_view kAppFullName    = L"Volume Optimization and Inline Densifier";
-inline constexpr std::wstring_view kAppVersion     = L"1.0.0";
-inline constexpr std::wstring_view kWindowTitle    = L"VOID \u2014 Volume Optimization and Inline Densifier v1.0.0";
+inline constexpr std::wstring_view kAppVersion     = L"1.1.0";
+inline constexpr std::wstring_view kWindowTitle    = L"VOID \u2014 Volume Optimization and Inline Densifier v1.1.0";
 inline constexpr std::wstring_view kIniFileName    = L"VOID.ini";
 inline constexpr uint32_t          kResourceIconId = 101;
 
@@ -33,6 +33,12 @@ enum class EstimateMode : uint32_t {
 enum class EngineBackend : uint32_t {
     DirectWof  = 0,
     CompactExe = 1,
+};
+
+enum class PrivilegeLevel : uint32_t {
+    User             = 0,
+    System           = 1,
+    TrustedInstaller = 2,
 };
 
 enum class LogLevel : uint32_t {
@@ -77,6 +83,24 @@ inline constexpr std::wstring_view estimate_mode_name(EstimateMode m) noexcept {
 
 inline constexpr std::wstring_view engine_backend_name(EngineBackend b) noexcept {
     return b == EngineBackend::CompactExe ? L"compact" : L"wof";
+}
+
+inline constexpr std::wstring_view privilege_level_name(PrivilegeLevel p) noexcept {
+    switch (p) {
+        case PrivilegeLevel::User:             return L"user";
+        case PrivilegeLevel::System:           return L"system";
+        case PrivilegeLevel::TrustedInstaller: return L"trustedinstaller";
+    }
+    return L"user";
+}
+
+inline constexpr std::wstring_view privilege_level_label(PrivilegeLevel p) noexcept {
+    switch (p) {
+        case PrivilegeLevel::User:             return L"User";
+        case PrivilegeLevel::System:           return L"System";
+        case PrivilegeLevel::TrustedInstaller: return L"TrustedInstaller";
+    }
+    return L"User";
 }
 
 inline constexpr std::wstring_view log_level_name(LogLevel l) noexcept {

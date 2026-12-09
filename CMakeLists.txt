@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(VOID VERSION 1.0.0 LANGUAGES CXX)
+project(VOID VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,6 +22,7 @@ target_include_directories(VOID PRIVATE src)
 target_link_libraries(VOID PRIVATE
     comctl32
     dwmapi
+    gdiplus
     msimg32
     ole32
     shell32
@@ -36,6 +37,7 @@ add_executable(void_tests
 )
 target_include_directories(void_tests PRIVATE src)
 target_link_libraries(void_tests PRIVATE
+    shell32
     gdi32
     user32
     advapi32
