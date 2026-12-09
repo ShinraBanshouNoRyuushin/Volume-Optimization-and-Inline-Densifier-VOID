@@ -398,38 +398,57 @@ inline WofOpResult decompress_file_direct_wof(const std::wstring& path) {
         SetFileAttributesW(lp.c_str(), orig_attrs & ~FILE_ATTRIBUTE_READONLY);
     }
 
-    HANDLE h = CreateFileW(lp.c_str(), FILE_READ_DATA | FILE_WRITE_DATA | FILE_READ_ATTRIBUTES | FILE_WRITE_ATTRIBUTES,
-                           FILE_SHARE_READ, nullptr, OPEN_EXISTING,
-                           FILE_FLAG_BACKUP_SEMANTICS, nullptr);
-    if (h == INVALID_HANDLE_VALUE) {
-        res.win32_error = GetLastError();
-        if (was_ro) SetFileAttributesW(lp.c_str(), orig_attrs);
-        res.size_after = res.size_before;
-        return res;
-    }
+    bool ok = true;
 
-    DWORD bytes_ret = 0;
-    bool  ok        = true;
-
-    // 1. Remove WOF external backing if present
-    if (!DeviceIoControl(h, FSCTL_DELETE_EXTERNAL_BACKING, nullptr, 0, nullptr, 0, &bytes_ret, nullptr)) {
-        const DWORD e = GetLastError();
-        if (e != ERROR_OBJECT_NOT_FOUND && e != ERROR_NOT_A_REPARSE_POINT && e != ERROR_INVALID_FUNCTION) {
-            res.win32_error = e;
-            ok              = false;
-        }
-    }
-
-    // 2. Also clear legacy NTFS LZNT1 compression if set
-    if (ok && (orig_attrs != INVALID_FILE_ATTRIBUTES) && (orig_attrs & FILE_ATTRIBUTE_COMPRESSED)) {
-        USHORT fmt = COMPRESSION_FORMAT_NONE;
-        if (!DeviceIoControl(h, FSCTL_SET_COMPRESSION, &fmt, sizeof(fmt), nullptr, 0, &bytes_ret, nullptr)) {
+    // 1. Remove WOF external backing cleanly (open WITHOUT FILE_WRITE_DATA so wof.sys doesn't pre-hydrate on open)
+    {
+        HANDLE h_wof = CreateFileW(lp.c_str(), FILE_READ_ATTRIBUTES | FILE_WRITE_ATTRIBUTES | SYNCHRONIZE,
+                                   FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                   FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+        if (h_wof == INVALID_HANDLE_VALUE) {
             res.win32_error = GetLastError();
             ok              = false;
+        } else {
+            DWORD bytes_ret = 0;
+            if (!DeviceIoControl(h_wof, FSCTL_DELETE_EXTERNAL_BACKING, nullptr, 0, nullptr, 0, &bytes_ret, nullptr)) {
+                const DWORD e = GetLastError();
+                if (e != ERROR_OBJECT_NOT_FOUND && e != ERROR_NOT_FOUND &&
+                    e != ERROR_NOT_A_REPARSE_POINT && e != ERROR_INVALID_FUNCTION) {
+                    res.win32_error = e;
+                    ok              = false;
+                }
+            }
+            CloseHandle(h_wof);
         }
     }
 
-    CloseHandle(h);
+    // 2. Clear legacy NTFS LZNT1 compression if set
+    if (ok && (orig_attrs != INVALID_FILE_ATTRIBUTES) && (orig_attrs & FILE_ATTRIBUTE_COMPRESSED)) {
+        HANDLE h_lz = CreateFileW(lp.c_str(), FILE_READ_DATA | FILE_WRITE_DATA,
+                                  FILE_SHARE_READ, nullptr, OPEN_EXISTING,
+                                  FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+        if (h_lz == INVALID_HANDLE_VALUE) {
+            res.win32_error = GetLastError();
+            ok              = false;
+        } else {
+            DWORD  bytes_ret = 0;
+            USHORT fmt       = COMPRESSION_FORMAT_NONE;
+            if (!DeviceIoControl(h_lz, FSCTL_SET_COMPRESSION, &fmt, sizeof(fmt), nullptr, 0, &bytes_ret, nullptr)) {
+                res.win32_error = GetLastError();
+                ok              = false;
+            }
+            CloseHandle(h_lz);
+        }
+    }
+
+    // Final ground-truth verification: if WOF/LZNT1 backing is completely gone, treat as succeeded
+    if (!ok) {
+        const auto st_now = query_compression_state(path);
+        if (!st_now.is_compressed && !st_now.is_wof) {
+            ok              = true;
+            res.win32_error = 0;
+        }
+    }
     if (was_ro) {
         SetFileAttributesW(lp.c_str(), orig_attrs);
     }

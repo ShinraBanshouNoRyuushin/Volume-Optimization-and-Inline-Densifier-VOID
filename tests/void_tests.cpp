@@ -74,6 +74,7 @@ int main() {
     const fs::path sandbox = fs::temp_directory_path() / L"void_lbbdsa_unit_sandbox";
     std::error_code ec;
     fs::remove_all(sandbox, ec);
+    fs::remove(fs::temp_directory_path() / L"void_unit_test_settings.ini", ec);
     fs::create_directories(sandbox / L"sub", ec);
     fs::create_directories(sandbox / L"excluded_razer", ec);
 
@@ -94,7 +95,7 @@ int main() {
     // 5. Atomic VOID.ini round-trip
     {
         VoidSettings s{};
-        s.ini_path            = (sandbox / L"VOID.ini").wstring();
+        s.ini_path            = (fs::temp_directory_path() / L"void_unit_test_settings.ini").wstring();
         s.target_path         = sandbox.wstring();
         s.algorithm           = Algorithm::Xpress16K;
         s.operation_mode      = OperationMode::Analyze;
