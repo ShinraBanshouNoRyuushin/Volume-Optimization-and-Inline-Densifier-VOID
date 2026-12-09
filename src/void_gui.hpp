@@ -132,12 +132,12 @@ public:
         wc.lpszClassName = L"VOID_MAIN_WINDOW_CLS";
         RegisterClassExW(&wc);
 
-        constexpr int kWinW = 1080;
-        constexpr int kWinH = 770;
-        const int sx = (GetSystemMetrics(SM_CXSCREEN) - kWinW) / 2;
-        const int sy = std::max(10, (GetSystemMetrics(SM_CYSCREEN) - kWinH) / 2);
+        constexpr int kWinW = 980;
+        constexpr int kWinH = 696;
+        const int sx = std::max(8, (GetSystemMetrics(SM_CXSCREEN) - kWinW) / 2);
+        const int sy = std::max(4, (GetSystemMetrics(SM_CYSCREEN) - kWinH - 40) / 2);
 
-        const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+        const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN;
         RECT rc{0, 0, kWinW, kWinH};
         AdjustWindowRectEx(&rc, style, FALSE, WS_EX_APPWINDOW);
 
@@ -281,100 +281,101 @@ private:
         SendMessageW(hwnd_, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(hicon_small_));
         setup_tray_icon();
 
-        // Row 1: Target Folder + Operation Mode + Engine Backend (y = 148)
-        make_ctrl(L"STATIC", L"Target Folder:", SS_LEFT | SS_CENTERIMAGE, 24, 152, 98, 26, 0, 0, font_bold_);
-        h_target_ = make_ctrl(L"EDIT", L"", ES_AUTOHSCROLL | WS_TABSTOP, 126, 152, 500, 26, ID_TARGET_EDIT, WS_EX_CLIENTEDGE);
-        make_ctrl(L"BUTTON", L"Browse...", BS_OWNERDRAW | WS_TABSTOP, 634, 151, 88, 28, ID_BROWSE_BTN, 0, font_bold_);
+        // Row 1: Target Folder + Operation Mode (y = 148..184, inside 16..964)
+        make_ctrl(L"STATIC", L"Target Folder:", SS_LEFT | SS_CENTERIMAGE, 26, 152, 96, 26, 0, 0, font_bold_);
+        h_target_ = make_ctrl(L"EDIT", L"", ES_AUTOHSCROLL | WS_TABSTOP, 124, 152, 392, 26, ID_TARGET_EDIT, WS_EX_CLIENTEDGE);
+        make_ctrl(L"BUTTON", L"Browse...", BS_OWNERDRAW | WS_TABSTOP, 524, 151, 82, 28, ID_BROWSE_BTN, 0, font_bold_);
 
-        make_ctrl(L"STATIC", L"Mode:", SS_LEFT | SS_CENTERIMAGE, 738, 152, 46, 26, 0, 0, font_bold_);
-        h_mode_comp_ = make_ctrl(L"BUTTON", L"Compress", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 786, 153, 86, 24, ID_MODE_COMPRESS);
-        h_mode_anly_ = make_ctrl(L"BUTTON", L"Analyze", BS_AUTORADIOBUTTON, 874, 153, 74, 24, ID_MODE_ANALYZE);
-        h_mode_dcmp_ = make_ctrl(L"BUTTON", L"Decompress", BS_AUTORADIOBUTTON, 950, 153, 102, 24, ID_MODE_DECOMPRESS);
+        make_ctrl(L"STATIC", L"Mode:", SS_LEFT | SS_CENTERIMAGE, 616, 152, 44, 26, 0, 0, font_bold_);
+        h_mode_comp_ = make_ctrl(L"BUTTON", L"Compress", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 662, 153, 86, 24, ID_MODE_COMPRESS);
+        h_mode_anly_ = make_ctrl(L"BUTTON", L"Analyze", BS_AUTORADIOBUTTON, 750, 153, 74, 24, ID_MODE_ANALYZE);
+        h_mode_dcmp_ = make_ctrl(L"BUTTON", L"Decompress", BS_AUTORADIOBUTTON, 826, 153, 108, 24, ID_MODE_DECOMPRESS);
         disable_ux_theme(h_mode_comp_);
         disable_ux_theme(h_mode_anly_);
         disable_ux_theme(h_mode_dcmp_);
 
-        // Row 2: Compression Algorithm & Engine Panel (y = 194, h = 114)
-        make_ctrl(L"STATIC", L"COMPRESSION ALGORITHM & ENGINE", SS_LEFT, 28, 200, 280, 18, 0, 0, font_small_);
-        h_algo_lzx_  = make_ctrl(L"BUTTON", L"LZX \u2014 Maximum ratio (default)", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 28, 222, 240, 22, ID_ALGO_LZX);
-        h_algo_x16_  = make_ctrl(L"BUTTON", L"XPRESS16K \u2014 Balanced speed/ratio", BS_AUTORADIOBUTTON, 278, 222, 250, 22, ID_ALGO_X16K);
-        h_algo_x8_   = make_ctrl(L"BUTTON", L"XPRESS8K \u2014 Fast, low-med ratio", BS_AUTORADIOBUTTON, 28, 248, 240, 22, ID_ALGO_X8K);
-        h_algo_x4_   = make_ctrl(L"BUTTON", L"XPRESS4K \u2014 Fastest, lowest ratio", BS_AUTORADIOBUTTON, 278, 248, 250, 22, ID_ALGO_X4K);
+        // Row 2 Left: Compression Algorithm & Engine Panel (x = 16..484, y = 192..308)
+        make_ctrl(L"STATIC", L"COMPRESSION ALGORITHM && ENGINE", SS_LEFT, 28, 198, 280, 18, 0, 0, font_small_);
+        h_algo_lzx_  = make_ctrl(L"BUTTON", L"LZX \u2014 Maximum ratio", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 28, 220, 214, 22, ID_ALGO_LZX);
+        h_algo_x16_  = make_ctrl(L"BUTTON", L"XPRESS16K \u2014 Balanced", BS_AUTORADIOBUTTON, 248, 220, 224, 22, ID_ALGO_X16K);
+        h_algo_x8_   = make_ctrl(L"BUTTON", L"XPRESS8K \u2014 Fast", BS_AUTORADIOBUTTON, 28, 246, 214, 22, ID_ALGO_X8K);
+        h_algo_x4_   = make_ctrl(L"BUTTON", L"XPRESS4K \u2014 Fastest", BS_AUTORADIOBUTTON, 248, 246, 224, 22, ID_ALGO_X4K);
         disable_ux_theme(h_algo_lzx_);
         disable_ux_theme(h_algo_x16_);
         disable_ux_theme(h_algo_x8_);
         disable_ux_theme(h_algo_x4_);
 
-        make_ctrl(L"STATIC", L"Engine:", SS_LEFT | SS_CENTERIMAGE, 28, 278, 56, 22, 0, 0, font_bold_);
-        h_eng_wof_ = make_ctrl(L"BUTTON", L"Direct WOF API (zero spawn)", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 88, 278, 210, 22, ID_BACKEND_WOF);
-        h_eng_cmp_ = make_ctrl(L"BUTTON", L"compact.exe + Job Guard", BS_AUTORADIOBUTTON, 304, 278, 210, 22, ID_BACKEND_COMPACT);
+        make_ctrl(L"STATIC", L"Engine:", SS_LEFT | SS_CENTERIMAGE, 28, 276, 54, 22, 0, 0, font_bold_);
+        h_eng_wof_ = make_ctrl(L"BUTTON", L"Direct WOF API", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 84, 276, 152, 22, ID_BACKEND_WOF);
+        h_eng_cmp_ = make_ctrl(L"BUTTON", L"compact.exe + Job Guard", BS_AUTORADIOBUTTON, 242, 276, 228, 22, ID_BACKEND_COMPACT);
         disable_ux_theme(h_eng_wof_);
         disable_ux_theme(h_eng_cmp_);
 
-        // Right half of Row 2: Filters & Resources (x = 556, y = 194, h = 114)
-        make_ctrl(L"STATIC", L"FILTERS & HARDWARE RESOURCES", SS_LEFT, 564, 200, 280, 18, 0, 0, font_small_);
-        make_ctrl(L"STATIC", L"Min KB:", SS_LEFT | SS_CENTERIMAGE, 564, 222, 54, 22, 0);
-        h_min_kb_ = make_ctrl(L"EDIT", L"4", ES_NUMBER | WS_TABSTOP, 620, 221, 52, 24, ID_MIN_SIZE_EDIT, WS_EX_CLIENTEDGE);
-        h_skip_comp_ = make_ctrl(L"BUTTON", L"Skip WOF/NTFS compressed", BS_AUTOCHECKBOX | WS_TABSTOP, 684, 222, 198, 22, ID_SKIP_COMP_CHK);
-        h_dry_run_   = make_ctrl(L"BUTTON", L"Dry run", BS_AUTOCHECKBOX | WS_TABSTOP, 888, 222, 74, 22, ID_DRY_RUN_CHK);
-        h_tray_min_  = make_ctrl(L"BUTTON", L"Tray", BS_AUTOCHECKBOX | WS_TABSTOP, 968, 222, 60, 22, ID_TRAY_MIN_CHK);
+        // Row 2 Right: Filters & Resources (x = 496..964, y = 192..308)
+        make_ctrl(L"STATIC", L"FILTERS && HARDWARE RESOURCES", SS_LEFT, 508, 198, 280, 18, 0, 0, font_small_);
+        make_ctrl(L"STATIC", L"Min KB:", SS_LEFT | SS_CENTERIMAGE, 508, 220, 50, 22, 0);
+        h_min_kb_ = make_ctrl(L"EDIT", L"4", ES_NUMBER | WS_TABSTOP, 560, 219, 44, 24, ID_MIN_SIZE_EDIT, WS_EX_CLIENTEDGE);
+        h_skip_comp_ = make_ctrl(L"BUTTON", L"Skip compressed", BS_AUTOCHECKBOX | WS_TABSTOP, 614, 220, 146, 22, ID_SKIP_COMP_CHK);
+        h_dry_run_   = make_ctrl(L"BUTTON", L"Dry run", BS_AUTOCHECKBOX | WS_TABSTOP, 766, 220, 74, 22, ID_DRY_RUN_CHK);
+        h_tray_min_  = make_ctrl(L"BUTTON", L"Tray", BS_AUTOCHECKBOX | WS_TABSTOP, 846, 220, 62, 22, ID_TRAY_MIN_CHK);
         disable_ux_theme(h_skip_comp_);
         disable_ux_theme(h_dry_run_);
         disable_ux_theme(h_tray_min_);
 
-        make_ctrl(L"STATIC", L"Estimate:", SS_LEFT | SS_CENTERIMAGE, 564, 250, 62, 22, 0);
-        h_est_fast_ = make_ctrl(L"BUTTON", L"Fast heuristic (0 I/O)", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 630, 250, 158, 22, ID_EST_FAST);
-        h_est_acc_  = make_ctrl(L"BUTTON", L"Accurate (64 KiB LZ77)", BS_AUTORADIOBUTTON, 796, 250, 175, 22, ID_EST_ACCURATE);
+        make_ctrl(L"STATIC", L"Estimate:", SS_LEFT | SS_CENTERIMAGE, 508, 248, 60, 22, 0);
+        h_est_fast_ = make_ctrl(L"BUTTON", L"Fast heuristic", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 572, 248, 130, 22, ID_EST_FAST);
+        h_est_acc_  = make_ctrl(L"BUTTON", L"Accurate (64 KiB LZ77)", BS_AUTORADIOBUTTON, 710, 248, 200, 22, ID_EST_ACCURATE);
         disable_ux_theme(h_est_fast_);
         disable_ux_theme(h_est_acc_);
 
-        make_ctrl(L"STATIC", L"Comp Threads:", SS_LEFT | SS_CENTERIMAGE, 564, 278, 96, 22, 0);
-        h_comp_thr_ = make_ctrl(L"EDIT", L"8", ES_NUMBER | WS_TABSTOP, 662, 277, 46, 24, ID_COMP_THREADS_EDIT, WS_EX_CLIENTEDGE);
-        make_ctrl(L"STATIC", L"I/O Threads:", SS_LEFT | SS_CENTERIMAGE, 720, 278, 82, 22, 0);
-        h_io_thr_ = make_ctrl(L"EDIT", L"16", ES_NUMBER | WS_TABSTOP, 804, 277, 46, 24, ID_IO_THREADS_EDIT, WS_EX_CLIENTEDGE);
-        make_ctrl(L"STATIC", L"RAM Cap (MB):", SS_LEFT | SS_CENTERIMAGE, 862, 278, 100, 22, 0);
-        h_ram_cap_ = make_ctrl(L"EDIT", L"512", ES_NUMBER | WS_TABSTOP, 964, 277, 68, 24, ID_RAM_LIMIT_EDIT, WS_EX_CLIENTEDGE);
+        make_ctrl(L"STATIC", L"Comp:", SS_LEFT | SS_CENTERIMAGE, 508, 276, 46, 22, 0);
+        h_comp_thr_ = make_ctrl(L"EDIT", L"8", ES_NUMBER | WS_TABSTOP, 556, 275, 44, 24, ID_COMP_THREADS_EDIT, WS_EX_CLIENTEDGE);
+        make_ctrl(L"STATIC", L"I/O:", SS_LEFT | SS_CENTERIMAGE, 612, 276, 30, 22, 0);
+        h_io_thr_ = make_ctrl(L"EDIT", L"16", ES_NUMBER | WS_TABSTOP, 644, 275, 44, 24, ID_IO_THREADS_EDIT, WS_EX_CLIENTEDGE);
+        make_ctrl(L"STATIC", L"RAM Cap (MB):", SS_LEFT | SS_CENTERIMAGE, 702, 276, 98, 22, 0);
+        h_ram_cap_ = make_ctrl(L"EDIT", L"512", ES_NUMBER | WS_TABSTOP, 804, 275, 68, 24, ID_RAM_LIMIT_EDIT, WS_EX_CLIENTEDGE);
 
-        // Row 3: Dual Exclusions Panel (y = 320, h = 128)
-        make_ctrl(L"STATIC", L"EXCLUDED PATHS (EXACT / SUBTREE)", SS_LEFT, 28, 326, 280, 18, 0, 0, font_small_);
+        // Row 3: Dual Exclusions Panel (y = 316..444)
+        make_ctrl(L"STATIC", L"EXCLUDED PATHS (EXACT / SUBTREE)", SS_LEFT, 28, 322, 280, 18, 0, 0, font_small_);
         h_path_list_ = make_ctrl(L"LISTBOX", L"", LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP,
-                                 28, 346, 496, 66, ID_EXCL_PATH_LIST, WS_EX_CLIENTEDGE);
-        make_ctrl(L"BUTTON", L"+ Add Folder...", BS_OWNERDRAW | WS_TABSTOP, 28, 417, 114, 26, ID_EXCL_PATH_ADD_DIR, 0, font_small_);
-        make_ctrl(L"BUTTON", L"Remove Selected", BS_OWNERDRAW | WS_TABSTOP, 148, 417, 120, 26, ID_EXCL_PATH_REM, 0, font_small_);
+                                 28, 342, 444, 64, ID_EXCL_PATH_LIST, WS_EX_CLIENTEDGE);
+        make_ctrl(L"BUTTON", L"+ Add Folder...", BS_OWNERDRAW | WS_TABSTOP, 28, 411, 114, 26, ID_EXCL_PATH_ADD_DIR, 0, font_small_);
+        make_ctrl(L"BUTTON", L"Remove Selected", BS_OWNERDRAW | WS_TABSTOP, 148, 411, 120, 26, ID_EXCL_PATH_REM, 0, font_small_);
 
-        make_ctrl(L"STATIC", L"EXCLUDED KEYWORDS (SUBSTRING)", SS_LEFT, 564, 326, 280, 18, 0, 0, font_small_);
+        make_ctrl(L"STATIC", L"EXCLUDED KEYWORDS (SUBSTRING)", SS_LEFT, 508, 322, 280, 18, 0, 0, font_small_);
         h_kw_list_ = make_ctrl(L"LISTBOX", L"", LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP,
-                               564, 346, 488, 66, ID_EXCL_KW_LIST, WS_EX_CLIENTEDGE);
-        h_kw_edit_ = make_ctrl(L"EDIT", L"", ES_AUTOHSCROLL | WS_TABSTOP, 564, 417, 290, 26, ID_EXCL_KW_EDIT, WS_EX_CLIENTEDGE);
-        make_ctrl(L"BUTTON", L"+ Add", BS_OWNERDRAW | WS_TABSTOP, 860, 417, 74, 26, ID_EXCL_KW_ADD, 0, font_small_);
-        make_ctrl(L"BUTTON", L"Remove", BS_OWNERDRAW | WS_TABSTOP, 940, 417, 112, 26, ID_EXCL_KW_REM, 0, font_small_);
+                               508, 342, 444, 64, ID_EXCL_KW_LIST, WS_EX_CLIENTEDGE);
+        h_kw_edit_ = make_ctrl(L"EDIT", L"", ES_AUTOHSCROLL | WS_TABSTOP, 508, 411, 260, 26, ID_EXCL_KW_EDIT, WS_EX_CLIENTEDGE);
+        make_ctrl(L"BUTTON", L"+ Add", BS_OWNERDRAW | WS_TABSTOP, 774, 411, 74, 26, ID_EXCL_KW_ADD, 0, font_small_);
+        make_ctrl(L"BUTTON", L"Remove", BS_OWNERDRAW | WS_TABSTOP, 854, 411, 98, 26, ID_EXCL_KW_REM, 0, font_small_);
 
-        // Row 4: Action Bar (y = 460, h = 36)
-        h_start_btn_ = make_ctrl(L"BUTTON", L"\u25B6  Start VOID", BS_OWNERDRAW | WS_TABSTOP, 16, 460, 140, 34, ID_START_BTN, 0, font_bold_);
-        h_pause_btn_ = make_ctrl(L"BUTTON", L"\u23F8  Pause", BS_OWNERDRAW | WS_TABSTOP, 166, 460, 116, 34, ID_PAUSE_BTN, 0, font_bold_);
-        h_stop_btn_  = make_ctrl(L"BUTTON", L"\u23F9  Stop", BS_OWNERDRAW | WS_TABSTOP, 292, 460, 102, 34, ID_STOP_BTN, 0, font_bold_);
+        // Row 4: Action Bar (y = 454..488)
+        h_start_btn_ = make_ctrl(L"BUTTON", L"\u25B6  Start VOID", BS_OWNERDRAW | WS_TABSTOP, 16, 454, 140, 34, ID_START_BTN, 0, font_bold_);
+        h_pause_btn_ = make_ctrl(L"BUTTON", L"\u23F8  Pause", BS_OWNERDRAW | WS_TABSTOP, 166, 454, 112, 34, ID_PAUSE_BTN, 0, font_bold_);
+        h_stop_btn_  = make_ctrl(L"BUTTON", L"\u23F9  Stop", BS_OWNERDRAW | WS_TABSTOP, 288, 454, 100, 34, ID_STOP_BTN, 0, font_bold_);
         EnableWindow(h_pause_btn_, FALSE);
         EnableWindow(h_stop_btn_, FALSE);
 
-        make_ctrl(L"BUTTON", L"Save Settings", BS_OWNERDRAW | WS_TABSTOP, 804, 460, 122, 34, ID_SAVE_BTN, 0, font_bold_);
-        make_ctrl(L"BUTTON", L"Reload Theme", BS_OWNERDRAW | WS_TABSTOP, 934, 460, 130, 34, ID_RELOAD_BTN, 0, font_bold_);
+        make_ctrl(L"BUTTON", L"Save Settings", BS_OWNERDRAW | WS_TABSTOP, 710, 454, 122, 34, ID_SAVE_BTN, 0, font_bold_);
+        make_ctrl(L"BUTTON", L"Reload Theme", BS_OWNERDRAW | WS_TABSTOP, 840, 454, 124, 34, ID_RELOAD_BTN, 0, font_bold_);
 
-        // Row 5: Custom Painted Progress Section occupies y = 504..576 (painted directly in WM_PAINT)
+        // Row 5: Custom Painted Progress Section occupies y = 496..568 (painted directly in WM_PAINT)
 
-        // Row 6: Live Log Console (y = 586..748)
-        make_ctrl(L"STATIC", L"LIVE TELEMETRY LOG", SS_LEFT | SS_CENTERIMAGE, 28, 592, 160, 22, 0, 0, font_small_);
-        make_ctrl(L"STATIC", L"Level:", SS_RIGHT | SS_CENTERIMAGE, 770, 592, 48, 22, 0, 0, font_small_);
-        h_log_combo_ = make_ctrl(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_TABSTOP, 824, 590, 92, 120, ID_LOG_LEVEL_COMBO);
+        // Row 6: Live Log Console (y = 576..686)
+        make_ctrl(L"STATIC", L"LIVE TELEMETRY LOG", SS_LEFT | SS_CENTERIMAGE, 28, 582, 160, 22, 0, 0, font_small_);
+        make_ctrl(L"STATIC", L"Level:", SS_RIGHT | SS_CENTERIMAGE, 696, 582, 46, 22, 0, 0, font_small_);
+        h_log_combo_ = make_ctrl(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_TABSTOP, 748, 580, 90, 120, ID_LOG_LEVEL_COMBO);
+        SetWindowTheme(h_log_combo_, L"DarkMode_CFD", nullptr);
         SendMessageW(h_log_combo_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"ERROR"));
         SendMessageW(h_log_combo_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"WARN"));
         SendMessageW(h_log_combo_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"INFO"));
         SendMessageW(h_log_combo_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"TRACE"));
-        make_ctrl(L"BUTTON", L"Clear Log", BS_OWNERDRAW | WS_TABSTOP, 926, 590, 126, 24, ID_LOG_CLEAR_BTN, 0, font_small_);
+        make_ctrl(L"BUTTON", L"Clear Log", BS_OWNERDRAW | WS_TABSTOP, 846, 580, 106, 24, ID_LOG_CLEAR_BTN, 0, font_small_);
 
         h_log_list_ = make_ctrl(L"LISTBOX", L"",
                                 LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_HSCROLL,
-                                28, 620, 1024, 124, ID_LOG_LIST, WS_EX_CLIENTEDGE, font_mono_);
-        SendMessageW(h_log_list_, LB_SETITEMHEIGHT, 0, 18);
+                                28, 608, 924, 70, ID_LOG_LIST, WS_EX_CLIENTEDGE, font_mono_);
+        SendMessageW(h_log_list_, LB_SETITEMHEIGHT, 0, 17);
 
         load_settings_to_ui();
         append_log(LogLevel::Info,
@@ -384,7 +385,7 @@ private:
 
         SetTimer(hwnd_, kTimerAnim, 45, nullptr);
         if (demo_.enabled) {
-            SetTimer(hwnd_, kTimerDemo, 600, nullptr);
+            SetTimer(hwnd_, kTimerDemo, 2200, nullptr);
         }
     }
 
@@ -774,7 +775,7 @@ private:
         SelectObject(memdc, font_small_);
         SetTextColor(memdc, c_accent2_);
         RECT rsub{72, 36, 560, 56};
-        DrawTextW(memdc, L"Volume Optimization & Inline Densifier  \u2022  C++23 Native WOF Engine", -1, &rsub, DT_LEFT | DT_SINGLELINE);
+        DrawTextW(memdc, L"Volume Optimization & Inline Densifier  \u2022  C++23 Native WOF Engine", -1, &rsub, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
 
         // Right-aligned hardware & WOF pill badge
         const std::wstring hw_pill = std::format(
@@ -806,25 +807,25 @@ private:
 
         // 3. Section Panel Backdrops matching child controls
         draw_panel_box(memdc, 16, 146, W - 32, 38, c_panel_, c_border_);
-        draw_panel_box(memdc, 16, 192, 524, 118, c_panel_, c_border_);
-        draw_panel_box(memdc, 552, 192, W - 568, 118, c_panel_, c_border_);
-        draw_panel_box(memdc, 16, 318, 524, 134, c_panel_, c_border_);
-        draw_panel_box(memdc, 552, 318, W - 568, 134, c_panel_, c_border_);
+        draw_panel_box(memdc, 16, 192, 468, 116, c_panel_, c_border_);
+        draw_panel_box(memdc, 496, 192, W - 512, 116, c_panel_, c_border_);
+        draw_panel_box(memdc, 16, 316, 468, 128, c_panel_, c_border_);
+        draw_panel_box(memdc, 496, 316, W - 512, 128, c_panel_, c_border_);
 
-        // 4. Progress Panel & Animated Double-Buffered StatusProgressBar (y = 502..578)
-        draw_panel_box(memdc, 16, 502, W - 32, 76, c_panel_, c_border_);
+        // 4. Progress Panel & Animated Double-Buffered StatusProgressBar (y = 496..568)
+        draw_panel_box(memdc, 16, 496, W - 32, 72, c_panel_, c_border_);
         SelectObject(memdc, font_bold_);
         SetTextColor(memdc, c_fg_);
-        RECT rph{28, 508, W - 200, 526};
-        DrawTextW(memdc, phase_text_.c_str(), -1, &rph, DT_LEFT | DT_SINGLELINE);
+        RECT rph{28, 501, W - 200, 519};
+        DrawTextW(memdc, phase_text_.c_str(), -1, &rph, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
 
         SelectObject(memdc, font_bold_);
         SetTextColor(memdc, c_accent2_);
-        RECT reta{W - 190, 508, W - 28, 526};
-        DrawTextW(memdc, eta_text_.c_str(), -1, &reta, DT_RIGHT | DT_SINGLELINE);
+        RECT reta{W - 190, 501, W - 28, 519};
+        DrawTextW(memdc, eta_text_.c_str(), -1, &reta, DT_RIGHT | DT_SINGLELINE | DT_NOPREFIX);
 
         // Progress bar trough
-        const int bx = 28, by = 530, bw = W - 56, bh = 24;
+        const int bx = 28, by = 523, bw = W - 56, bh = 22;
         draw_panel_box(memdc, bx, by, bw, bh, c_trough_, c_border_);
 
         COLORREF bar_col = c_trough_;
@@ -887,11 +888,11 @@ private:
 
         SelectObject(memdc, font_small_);
         SetTextColor(memdc, c_muted_);
-        RECT rdet{28, 557, W - 28, 575};
-        DrawTextW(memdc, detail_text_.c_str(), -1, &rdet, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS);
+        RECT rdet{28, 548, W - 28, 566};
+        DrawTextW(memdc, detail_text_.c_str(), -1, &rdet, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
 
-        // 5. Log Console Backdrop (y = 586..752)
-        draw_panel_box(memdc, 16, 586, W - 32, 168, c_panel_, c_border_);
+        // 5. Log Console Backdrop (y = 576..686)
+        draw_panel_box(memdc, 16, 576, W - 32, 110, c_panel_, c_border_);
 
         BitBlt(hdc, 0, 0, W, H, memdc, 0, 0, SRCCOPY);
         SelectObject(memdc, obmp);
@@ -1003,7 +1004,7 @@ private:
                     if (status_ == L"running") {
                         anim_offset_ = (anim_offset_ + 3) % 24;
                         marquee_pos_ = std::fmod(marquee_pos_ + 0.02, 1.0);
-                        RECT rprog{16, 502, 1064, 578};
+                        RECT rprog{16, 496, 964, 568};
                         InvalidateRect(hwnd, &rprog, FALSE);
                     }
                 } else if (wp == kTimerDemo) {

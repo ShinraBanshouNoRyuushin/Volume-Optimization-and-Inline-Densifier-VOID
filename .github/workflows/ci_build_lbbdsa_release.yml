@@ -95,13 +95,13 @@ jobs:
             "--lbbdsa-demo", $corpus, $reportPath
           ) -PassThru
 
-          Start-Sleep -Milliseconds 500
+          Start-Sleep -Milliseconds 1000
           Capture-Screen (Join-Path $outDir "01_void_launch_idle.png")
-          Start-Sleep -Milliseconds 1400
+          Start-Sleep -Milliseconds 2400
           Capture-Screen (Join-Path $outDir "02_void_compress_active.png")
-          Start-Sleep -Milliseconds 1800
+          Start-Sleep -Milliseconds 2200
           Capture-Screen (Join-Path $outDir "03_void_analyze_complete.png")
-          Start-Sleep -Milliseconds 1800
+          Start-Sleep -Milliseconds 2200
           Capture-Screen (Join-Path $outDir "04_void_decompress_verify.png")
 
           # Wait up to 25s for clean autonomous teardown
