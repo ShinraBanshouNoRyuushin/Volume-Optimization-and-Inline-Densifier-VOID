@@ -1,0 +1,194 @@
+name: VOID C++23 Build, Windows VM LBBDSA & Release
+
+on:
+  push:
+    branches: [Master]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: void-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-lbbdsa:
+    name: Windows x64 C++23 Build & Live VM LBBDSA
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout VOID source
+        uses: actions/checkout@v7
+
+      - name: Configure & Build C++23 Release (Zero Warnings /W4 /WX)
+        shell: pwsh
+        run: |
+          cmake -S . -B build -A x64
+          if ($LASTEXITCODE -ne 0) { throw "CMake configure failed ($LASTEXITCODE)" }
+          cmake --build build --config Release --parallel
+          if ($LASTEXITCODE -ne 0) { throw "CMake build failed ($LASTEXITCODE)" }
+          if (!(Test-Path "build/Release/VOID.exe")) { throw "VOID.exe missing!" }
+          if (!(Test-Path "build/Release/void_tests.exe")) { throw "void_tests.exe missing!" }
+          Get-Item "build/Release/VOID.exe", "build/Release/void_tests.exe" | Select-Object Name, Length
+
+      - name: Run Programmatic & Live NTFS/WOF Integration Tests
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path lbbdsa_out | Out-Null
+          & .\build\Release\void_tests.exe | Tee-Object -FilePath lbbdsa_out\void_tests.log
+          if ($LASTEXITCODE -ne 0) { throw "void_tests.exe failed with code $LASTEXITCODE" }
+          & .\build\Release\VOID.exe --self-test
+          if ($LASTEXITCODE -ne 0) { throw "VOID.exe --self-test failed with code $LASTEXITCODE" }
+
+      - name: Live Windows Desktop Video-First + Screenshot LBBDSA Audit
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+
+          function Capture-Screen([string]$OutPath) {
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bmp.Save($OutPath, [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose()
+            $bmp.Dispose()
+          }
+
+          # Create realistic 32 MB compressible NTFS test corpus
+          $corpus = "C:\void_lbbdsa_corpus"
+          if (Test-Path $corpus) { Remove-Item -Recurse -Force $corpus }
+          New-Item -ItemType Directory -Force -Path "$corpus\logs", "$corpus\assets", "$corpus\excluded_razer" | Out-Null
+          $chunk = ("VOID_WOF_LZX_TRANSPARENT_DENSIFIER_BENCHMARK_LINE_0123456789_ABCDEF`n" * 8000)
+          for ($i = 1; $i -le 48; $i++) {
+            $sub = if ($i % 2 -eq 0) { "logs" } else { "assets" }
+            $ext = if ($i % 3 -eq 0) { "json" } elseif ($i % 2 -eq 0) { "log" } else { "txt" }
+            [System.IO.File]::WriteAllText("$corpus\$sub\payload_$i.$ext", $chunk)
+          }
+          [System.IO.File]::WriteAllText("$corpus\excluded_razer\keep_uncompressed.txt", $chunk)
+
+          $outDir = (Resolve-Path "lbbdsa_out").Path
+          $mp4Path = Join-Path $outDir "void_lbbdsa_walkthrough.mp4"
+          $reportPath = Join-Path $outDir "lbbdsa_gui_report.json"
+
+          # Ensure ffmpeg is available for Video-First MP4 walkthrough capture
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress | Out-Null
+            $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+          }
+          $ffmpegExe = (Get-Command ffmpeg -ErrorAction Stop).Source
+
+          # Start desktop video recording via ffmpeg (gdigrab) — fixed 12s duration ensures clean MP4 moov finalization
+          $ffProc = Start-Process -FilePath $ffmpegExe -ArgumentList @(
+            "-y", "-f", "gdigrab", "-framerate", "15", "-i", "desktop",
+            "-t", "12", "-vcodec", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", $mp4Path
+          ) -PassThru -WindowStyle Hidden
+
+          Start-Sleep -Milliseconds 600
+
+          # Launch VOID.exe live on Windows desktop in automated LBBDSA walkthrough mode
+          $voidExe = (Resolve-Path "build\Release\VOID.exe").Path
+          $appProc = Start-Process -FilePath $voidExe -ArgumentList @(
+            "--lbbdsa-demo", $corpus, $reportPath
+          ) -PassThru
+
+          Start-Sleep -Milliseconds 1000
+          Capture-Screen (Join-Path $outDir "01_void_launch_idle.png")
+          Start-Sleep -Milliseconds 2400
+          Capture-Screen (Join-Path $outDir "02_void_compress_active.png")
+          Start-Sleep -Milliseconds 2200
+          Capture-Screen (Join-Path $outDir "03_void_analyze_complete.png")
+          Start-Sleep -Milliseconds 2200
+          Capture-Screen (Join-Path $outDir "04_void_decompress_verify.png")
+
+          # Wait up to 25s for clean autonomous teardown
+          $exited = $appProc.WaitForExit(25000)
+          if (-not $exited) {
+            Stop-Process -Id $appProc.Id -Force -ErrorAction SilentlyContinue
+            throw "VOID.exe did not exit cleanly within 25s!"
+          }
+
+          # Wait for ffmpeg's 12s capture to finalize cleanly so the MP4 moov atom is intact
+          if (-not $ffProc.WaitForExit(16000)) {
+            Stop-Process -Id $ffProc.Id -Force -ErrorAction SilentlyContinue
+          }
+          Start-Sleep -Milliseconds 300
+
+          # Zero-orphan process-tree verification
+          $orphans = Get-Process -Name "VOID" -ErrorAction SilentlyContinue
+          if ($orphans) {
+            $orphans | Stop-Process -Force
+            throw "Orphan VOID.exe process detected after teardown!"
+          }
+
+          # Validate LBBDSA GUI telemetry JSON
+          if (!(Test-Path $reportPath)) { throw "lbbdsa_gui_report.json was not generated!" }
+          $rep = Get-Content $reportPath -Raw | ConvertFrom-Json
+          Write-Host ($rep | ConvertTo-Json)
+          if ($rep.status -ne "PASS") { throw "GUI report status != PASS" }
+          if (-not $rep.tray_icon_active) { throw "System tray icon was not active!" }
+          if (-not $rep.window_icon_loaded) { throw "Window icon was not loaded!" }
+          if ($rep.compress_saved_bytes -le 0) { throw "Expected positive GetCompressedFileSizeW savings!" }
+
+          # Generate animated demo.gif from recorded MP4 walkthrough (if MP4 valid)
+          if ((Test-Path $mp4Path) -and ((Get-Item $mp4Path).Length -gt 1024)) {
+            $gifPath = Join-Path $outDir "demo.gif"
+            & $ffmpegExe -y -i $mp4Path -vf "fps=6,scale=960:-1:flags=lanczos" -loop 0 $gifPath 2>$null
+          }
+
+          Remove-Item -Recurse -Force $corpus -ErrorAction SilentlyContinue
+
+      - name: Package Portable Release, Evidence Bundle & SHA256SUMS
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist\pkg | Out-Null
+          Copy-Item "build\Release\VOID.exe" "dist\pkg\VOID.exe"
+          Copy-Item "README.md" "dist\pkg\README.md"
+          Copy-Item "LICENSE" "dist\pkg\LICENSE"
+
+          Compress-Archive -Path "dist\pkg\*" -DestinationPath "dist\VOID_v1.0.0_Win64.zip" -Force
+          Compress-Archive -Path "lbbdsa_out\*" -DestinationPath "dist\LBBDSA_Evidence_v1_0_0.zip" -Force
+
+          $hashes = Get-FileHash "dist\VOID_v1.0.0_Win64.zip", "dist\LBBDSA_Evidence_v1_0_0.zip" -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" }
+          $hashes | Out-File -FilePath "dist\SHA256SUMS.txt" -Encoding ascii
+          Get-Content "dist\SHA256SUMS.txt"
+
+      - name: Emit LBBDSA Step Summary
+        shell: pwsh
+        run: |
+          $rep = Get-Content "lbbdsa_out\lbbdsa_gui_report.json" -Raw | ConvertFrom-Json
+          @"
+          ## VOID v1.0.0 — Clean-Room Windows VM LBBDSA Summary
+          | Check | Result |
+          | :--- | :--- |
+          | **Compiler Warnings (`/W4 /WX`)** | `0` |
+          | **Unit & Live NTFS/WOF Tests** | `100% PASS` |
+          | **Real On-Disk Space Reclaimed** | `$($rep.compress_saved_bytes) bytes` |
+          | **Dual Icons (Tray + Window/EXE)** | `Tray=$($rep.tray_icon_active), Window=$($rep.window_icon_loaded)` |
+          | **GDI / USER / Handle Delta** | `GDI $($rep.gdi_before)->$($rep.gdi_after), USER $($rep.user_before)->$($rep.user_after), Handles $($rep.handles_before)->$($rep.handles_after)` |
+          | **Orphan Processes After Teardown** | `0` |
+          "@ >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload LBBDSA Evidence & Portable Zip
+        uses: actions/upload-artifact@v7
+        with:
+          name: void-lbbdsa-bundle
+          path: |
+            dist/VOID_v1.0.0_Win64.zip
+            dist/LBBDSA_Evidence_v1_0_0.zip
+            dist/SHA256SUMS.txt
+            lbbdsa_out/*
+
+      - name: Publish Permanent GitHub Release (on v* tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            dist/VOID_v1.0.0_Win64.zip
+            dist/LBBDSA_Evidence_v1_0_0.zip
+            dist/SHA256SUMS.txt
+          generate_release_notes: true
