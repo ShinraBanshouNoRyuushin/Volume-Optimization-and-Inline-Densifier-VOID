@@ -81,10 +81,10 @@ jobs:
           }
           $ffmpegExe = (Get-Command ffmpeg -ErrorAction Stop).Source
 
-          # Start desktop video recording via ffmpeg (gdigrab) — fixed 12s duration ensures clean MP4 moov finalization
+          # Start desktop video recording via ffmpeg (gdigrab) — fixed 13s duration ensures clean MP4 moov finalization
           $ffProc = Start-Process -FilePath $ffmpegExe -ArgumentList @(
             "-y", "-f", "gdigrab", "-framerate", "15", "-i", "desktop",
-            "-t", "12", "-vcodec", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", $mp4Path
+            "-t", "13", "-vcodec", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", $mp4Path
           ) -PassThru -WindowStyle Hidden
 
           Start-Sleep -Milliseconds 600
@@ -111,8 +111,8 @@ jobs:
             throw "VOID.exe did not exit cleanly within 25s!"
           }
 
-          # Wait for ffmpeg's 12s capture to finalize cleanly so the MP4 moov atom is intact
-          if (-not $ffProc.WaitForExit(16000)) {
+          # Wait for ffmpeg's 13s capture to finalize cleanly so the MP4 moov atom is intact
+          if (-not $ffProc.WaitForExit(18000)) {
             Stop-Process -Id $ffProc.Id -Force -ErrorAction SilentlyContinue
           }
           Start-Sleep -Milliseconds 300
@@ -132,6 +132,7 @@ jobs:
           if (-not $rep.tray_icon_active) { throw "System tray icon was not active!" }
           if (-not $rep.window_icon_loaded) { throw "Window icon was not loaded!" }
           if ($rep.compress_saved_bytes -le 0) { throw "Expected positive GetCompressedFileSizeW savings!" }
+          if ($rep.est_reclaimable_bytes -le 0) { throw "Expected positive est_reclaimable_bytes!" }
 
           # Generate animated demo.gif from recorded MP4 walkthrough (if MP4 valid)
           if ((Test-Path $mp4Path) -and ((Get-Item $mp4Path).Length -gt 1024)) {
@@ -149,10 +150,10 @@ jobs:
           Copy-Item "README.md" "dist\pkg\README.md"
           Copy-Item "LICENSE" "dist\pkg\LICENSE"
 
-          Compress-Archive -Path "dist\pkg\*" -DestinationPath "dist\VOID_v1.0.0_Win64.zip" -Force
-          Compress-Archive -Path "lbbdsa_out\*" -DestinationPath "dist\LBBDSA_Evidence_v1_0_0.zip" -Force
+          Compress-Archive -Path "dist\pkg\*" -DestinationPath "dist\VOID_v1.1.0_Win64.zip" -Force
+          Compress-Archive -Path "lbbdsa_out\*" -DestinationPath "dist\LBBDSA_Evidence_v1_1_0.zip" -Force
 
-          $hashes = Get-FileHash "dist\VOID_v1.0.0_Win64.zip", "dist\LBBDSA_Evidence_v1_0_0.zip" -Algorithm SHA256 |
+          $hashes = Get-FileHash "dist\VOID_v1.1.0_Win64.zip", "dist\LBBDSA_Evidence_v1_1_0.zip" -Algorithm SHA256 |
             ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" }
           $hashes | Out-File -FilePath "dist\SHA256SUMS.txt" -Encoding ascii
           Get-Content "dist\SHA256SUMS.txt"
@@ -162,12 +163,14 @@ jobs:
         run: |
           $rep = Get-Content "lbbdsa_out\lbbdsa_gui_report.json" -Raw | ConvertFrom-Json
           @"
-          ## VOID v1.0.0 — Clean-Room Windows VM LBBDSA Summary
+          ## VOID v1.1.0 — Clean-Room Windows VM LBBDSA Summary
           | Check | Result |
           | :--- | :--- |
           | **Compiler Warnings (`/W4 /WX`)** | `0` |
           | **Unit & Live NTFS/WOF Tests** | `100% PASS` |
+          | **Estimated Space Reclaimable** | `$($rep.est_reclaimable_bytes) bytes` |
           | **Real On-Disk Space Reclaimed** | `$($rep.compress_saved_bytes) bytes` |
+          | **Active Privilege Level (Walkthrough)** | `$($rep.privilege_level)` |
           | **Dual Icons (Tray + Window/EXE)** | `Tray=$($rep.tray_icon_active), Window=$($rep.window_icon_loaded)` |
           | **GDI / USER / Handle Delta** | `GDI $($rep.gdi_before)->$($rep.gdi_after), USER $($rep.user_before)->$($rep.user_after), Handles $($rep.handles_before)->$($rep.handles_after)` |
           | **Orphan Processes After Teardown** | `0` |
@@ -178,8 +181,8 @@ jobs:
         with:
           name: void-lbbdsa-bundle
           path: |
-            dist/VOID_v1.0.0_Win64.zip
-            dist/LBBDSA_Evidence_v1_0_0.zip
+            dist/VOID_v1.1.0_Win64.zip
+            dist/LBBDSA_Evidence_v1_1_0.zip
             dist/SHA256SUMS.txt
             lbbdsa_out/*
 
@@ -188,7 +191,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            dist/VOID_v1.0.0_Win64.zip
-            dist/LBBDSA_Evidence_v1_0_0.zip
+            dist/VOID_v1.1.0_Win64.zip
+            dist/LBBDSA_Evidence_v1_1_0.zip
             dist/SHA256SUMS.txt
           generate_release_notes: true

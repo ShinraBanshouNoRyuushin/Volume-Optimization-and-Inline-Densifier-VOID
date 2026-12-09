@@ -18,7 +18,8 @@ struct VoidSettings {
     std::wstring  target_path{};
     Algorithm     algorithm        = Algorithm::Lzx;
     OperationMode operation_mode   = OperationMode::Compress;
-    EngineBackend engine_backend   = EngineBackend::DirectWof;
+    EngineBackend  engine_backend   = EngineBackend::DirectWof;
+    PrivilegeLevel privilege_level  = PrivilegeLevel::User;
     uint32_t      min_size_kb      = 4;
     bool          skip_compressed  = true;
     bool          dry_run          = false;
@@ -144,6 +145,11 @@ struct VoidSettings {
                 } else if (key == L"engine_backend") {
                     auto low = to_lower_str(val);
                     engine_backend = (low == L"compact") ? EngineBackend::CompactExe : EngineBackend::DirectWof;
+                } else if (key == L"privilege_level") {
+                    auto low = to_lower_str(val);
+                    if (low == L"system") privilege_level = PrivilegeLevel::System;
+                    else if (low == L"trustedinstaller") privilege_level = PrivilegeLevel::TrustedInstaller;
+                    else privilege_level = PrivilegeLevel::User;
                 } else if (key == L"min_size_kb") {
                     if (auto n = parse_u32(val)) min_size_kb = *n;
                 } else if (key == L"skip_compressed") {
@@ -209,6 +215,7 @@ struct VoidSettings {
             << L"algorithm = " << algorithm_name(algorithm) << L"\r\n"
             << L"operation_mode = " << operation_mode_name(operation_mode) << L"\r\n"
             << L"engine_backend = " << engine_backend_name(engine_backend) << L"\r\n"
+            << L"privilege_level = " << privilege_level_name(privilege_level) << L"\r\n"
             << L"min_size_kb = " << min_size_kb << L"\r\n"
             << L"skip_compressed = " << (skip_compressed ? L"True" : L"False") << L"\r\n"
             << L"dry_run = " << (dry_run ? L"True" : L"False") << L"\r\n"

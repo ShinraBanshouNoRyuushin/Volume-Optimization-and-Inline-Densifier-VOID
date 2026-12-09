@@ -1,6 +1,7 @@
 #include "../src/void_config.hpp"
 #include "../src/void_engine.hpp"
 #include "../src/void_exclusions.hpp"
+#include "../src/void_privilege.hpp"
 #include "../src/void_utils.hpp"
 #include "../src/void_version.hpp"
 #include "../src/void_wof.hpp"
@@ -48,7 +49,8 @@ static std::string read_file_bytes(const fs::path& p) {
 }
 
 int main() {
-    std::cout << "=== VOID C++23 Native Unit & Live NTFS/WOF Integration Suite ===\n";
+    std::cout << "=== VOID C++23 Native Unit & Live NTFS/WOF Integration Suite (v"
+              << "1.1.0" << ") ===\n";
 
     // 1. Formatters & utilities
     CHECK(format_bytes(0) == L"0 B", "format_bytes(0)");
@@ -58,6 +60,19 @@ int main() {
     CHECK(format_eta(3661.0) == L"1h 01m 01s", "format_eta(3661s)");
     CHECK(format_count(1234567) == L"1,234,567", "format_count(1,234,567)");
     CHECK(parse_hex_color(L"#8b5cf6", 0) == RGB(139, 92, 246), "parse_hex_color(#8b5cf6)");
+
+    // 1b. Privilege level helpers & User baseline switch
+    CHECK(std::wstring(privilege_level_name(PrivilegeLevel::User)) == L"user" && std::wstring(privilege_level_label(PrivilegeLevel::User)) == L"User",
+          "privilege_level_name(User)");
+    CHECK(std::wstring(privilege_level_name(PrivilegeLevel::System)) == L"system" && std::wstring(privilege_level_label(PrivilegeLevel::System)) == L"System",
+          "privilege_level_name(System)");
+    CHECK(std::wstring(privilege_level_name(PrivilegeLevel::TrustedInstaller)) == L"trustedinstaller" && std::wstring(privilege_level_label(PrivilegeLevel::TrustedInstaller)) == L"TrustedInstaller",
+          "privilege_level_name(TrustedInstaller)");
+    {
+        const auto priv_res = PrivilegeManager::instance().switch_to(PrivilegeLevel::User);
+        CHECK(priv_res.ok && priv_res.active == PrivilegeLevel::User,
+              "PrivilegeManager::switch_to(User) succeeds cleanly");
+    }
 
     const auto m = detect_machine_info();
     CHECK(m.cpu_count >= 1 && m.total_ram_mb >= 512 && m.ram_detected, "detect_machine_info()");
@@ -92,13 +107,14 @@ int main() {
     const uint64_t est = estimate_compressed_size(f_lzx.wstring(), payload.size());
     CHECK(est < payload.size() / 2, "Pure C++23 64 KiB LZ77 estimator predicts >50% compression");
 
-    // 5. Atomic VOID.ini round-trip
+    // 5. Atomic VOID.ini round-trip (including v1.1.0 privilege_level)
     {
         VoidSettings s{};
         s.ini_path            = (fs::temp_directory_path() / L"void_unit_test_settings.ini").wstring();
         s.target_path         = sandbox.wstring();
         s.algorithm           = Algorithm::Xpress16K;
         s.operation_mode      = OperationMode::Analyze;
+        s.privilege_level     = PrivilegeLevel::TrustedInstaller;
         s.exclude_keywords    = {L"Razer", L"Temp"};
         s.compression_threads = 12;
         CHECK(s.save(), "VoidSettings::save() atomic write");
@@ -106,8 +122,9 @@ int main() {
         VoidSettings s2{};
         CHECK(s2.load(s.ini_path), "VoidSettings::load() round-trip");
         CHECK(s2.algorithm == Algorithm::Xpress16K && s2.operation_mode == OperationMode::Analyze &&
+                  s2.privilege_level == PrivilegeLevel::TrustedInstaller &&
                   s2.compression_threads == 12u && s2.exclude_keywords.size() == 2,
-              "VoidSettings fields preserved verbatim");
+              "VoidSettings fields (incl. privilege_level) preserved verbatim");
     }
 
     // 6. Live NTFS/WOF Direct API Test — Fixes #1 (GetCompressedFileSizeW), #2 (WofIsExternalFile), #4 (Direct WOF), #5 (Decompress)
@@ -141,7 +158,6 @@ int main() {
     GetProcessHandleCount(GetCurrentProcess(), &h_before);
     for (int i = 0; i < 25; ++i) {
         JobObjectGuard g;
-        // Create & destroy Job Object without attaching to self (validates handle cleanup)
         HANDLE j = CreateJobObjectW(nullptr, nullptr);
         if (j) CloseHandle(j);
     }
@@ -168,6 +184,8 @@ int main() {
 
         CHECK(!sum1.failed && sum1.files_succeeded >= 2 && sum1.actual_saved > 500000,
               "VoidEngine Phase 1+2 compressed 2 files & reclaimed >500 KB real on-disk space");
+        CHECK(sum1.potential_savings > 200000,
+              "Issue #9: VoidEngine reports positive Estimated Space Reclaimable (>200 KB)");
 
         // Second pass with skip_compressed=true should find 0 compressible candidates (Fix #2 live proof!)
         EngineSummary sum2{};
