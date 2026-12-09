@@ -62,11 +62,11 @@ int main() {
     CHECK(parse_hex_color(L"#8b5cf6", 0) == RGB(139, 92, 246), "parse_hex_color(#8b5cf6)");
 
     // 1b. Privilege level helpers & User baseline switch
-    CHECK(std::wstring(privilege_level_name(PrivilegeLevel::User)) == L"User",
+    CHECK(std::wstring(privilege_level_name(PrivilegeLevel::User)) == L"user" && std::wstring(privilege_level_label(PrivilegeLevel::User)) == L"User",
           "privilege_level_name(User)");
-    CHECK(std::wstring(privilege_level_name(PrivilegeLevel::System)) == L"System",
+    CHECK(std::wstring(privilege_level_name(PrivilegeLevel::System)) == L"system" && std::wstring(privilege_level_label(PrivilegeLevel::System)) == L"System",
           "privilege_level_name(System)");
-    CHECK(std::wstring(privilege_level_name(PrivilegeLevel::TrustedInstaller)) == L"TrustedInstaller",
+    CHECK(std::wstring(privilege_level_name(PrivilegeLevel::TrustedInstaller)) == L"trustedinstaller" && std::wstring(privilege_level_label(PrivilegeLevel::TrustedInstaller)) == L"TrustedInstaller",
           "privilege_level_name(TrustedInstaller)");
     {
         const auto priv_res = PrivilegeManager::instance().switch_to(PrivilegeLevel::User);
